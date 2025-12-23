@@ -57,127 +57,85 @@ library(DPrct)
 # Load your RCT data
 # data should contain: outcome, treatment assignment, and covariates
 
-# Generate synthetic data with default privacy parameters
-synthetic_data <- create_synthetic_rct(
+# Generate synthetic data with epsilon, delta privacy parameters using MV Histogram
+MVhist_synthetic_data <- synthdata_perturb_mvhist(
   data = my_rct_data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
   epsilon = 1.0  # Privacy budget
+  delta=0,
+  continuous.vars=c("continuous_column1","continuous_column2"),
+  num_bin=5,
+  add.cont.variation=TRUE,
+  treatment.var = "treatment",
+  assign.type="simple"
 )
 
-# Analyze treatment effects on synthetic data
-treatment_effect <- estimate_ate(
-  data = synthetic_data,
+# Generate synthetic data with epsilon, delta privacy parameters using Hybrid Method
+hybrid_synthetic_data <- hybrid_synth(
+  formula="output~treatment+discrete_column1+continuous_column1+continuous_column2",
+  confidential.data = my_rct_data,
+  epsilon = 1.0  # Privacy budget
+  delta=0,
+  continuous.vars=c("continuous_column1","continuous_column2"),
+  num_bin=5,
+  add.cont.variation=TRUE,
   treatment_var = "treatment",
-  outcome_var = "outcome"
+  assign.type="simple"
 )
 
-# Compare with original data (for validation)
-compare_distributions(
-  original = my_rct_data,
-  synthetic = synthetic_data
+# Generate synthetic data using GenModel method
+genmodel__synthetic_data <- dp_synthdata(
+  formula="output~treatment+discrete_column1+continuous_column1+continuous_column2",
+  confidential.data = my_rct_data,
+  synth.epsilon = 0.5  # Privacy budget
+  synth.delta=0,
+  continuous.vars=c("continuous_column1","continuous_column2"),
+  num_bin=5,
+  add.cont.variation=TRUE,
+  treatment_var = "treatment",
+  assign.type="simple"
+  epsilon.list=c(0.1),
+  delta.list = c(0),
+  bd.sd.list = c(2^(-15), 2^(15)),
+  bd.mean.list=c(100),
+  alphas.list = c(0.05),
+  num.iters = 10000
+)
+
+
+
+# Compare models in a table with Intent to Treat (ITT) analysis using synthetic data
+ITT_table <- ITTtable(
+  data=synthetic_data,
+  reg.models=c("output1~treatment+discrete_column1+continuous_column1+continuous_column2",
+      "output2~treatment+discrete_column1+continuous_column1+continuous_column2"),
+  repsonse.vars=c("output1","output2"
+  covariate.vars=c("discrete_column1","continuous_column1","continuous_column2")
 )
 ```
 
 ## Core Functions
 
+### Basic Differential Privacy Mechanisms
+**Note** The last three functions use the algorithms from "Finite Sample Differentially Private Confidence Intervals" by Karwa and Vadhan (2017, 
+https://doi.org/10.48550/arXiv.1711.03908)
+
+-`laplace_mechanism()` - Add laplace noise based on sensitivity of query
+- `dp_estimate_sd` - Get an estimate of standard deviation from a sample from a normal distribution.
+- `dp_confidence_interval` - Get an confidence interval for the population mean from a sample from a normal distribution.
+-  `dp_model_summary` - Get an regression model summary from a multiple linear regression model
+- 
+
 ### Synthetic Data Generation
 
-- `create_synthetic_rct()` - Generate privacy-preserving synthetic RCT data
-- `set_privacy_budget()` - Configure epsilon and delta parameters
-- `validate_privacy()` - Verify privacy guarantees
+- `synthdata_perturb_mvhist()` - Generate privacy-preserving synthetic RCT data with MVHistogram method
+- `hybrid_method()` - Generate privacy-preserving synthetic RCT data with MVHistogram method
+- `dp_synthdata()` - Generate privacy-preserving synthetic RCT data with GenModel method
+### Analysis and Utility Functions
 
-### Analysis Functions
+- `ITTtable_oneresponse()` - Get intent to treat analysis outputs for one model
+- `ITT_table()` - Get a table of intent to treat analysis comparing several models and/or outputs
+- `CI_overlap` - Get the confidentence interval overlap between the confidential data and the synthetic data.
 
-- `estimate_ate()` - Estimate average treatment effect
-- `estimate_cate()` - Estimate conditional average treatment effects
-- `balance_check()` - Check covariate balance in synthetic data
-
-### Utility Assessment
-
-- `compare_distributions()` - Compare original and synthetic data distributions
-- `evaluate_utility()` - Comprehensive utility metrics
-- `privacy_utility_tradeoff()` - Visualize privacy-utility frontier
-
-## Example Workflow
-
-### 1. Load and Prepare Data
-
-```r
-library(DPrct)
-library(dplyr)
-
-# Example: Clinical trial data
-data <- read.csv("clinical_trial.csv") %>%
-  select(
-    patient_id,
-    treatment,      # 0 = control, 1 = treatment
-    outcome,        # Primary outcome
-    age,           # Covariate
-    gender,        # Covariate
-    baseline_score # Covariate
-  )
-```
-
-### 2. Generate Synthetic Data
-
-```r
-# Set privacy parameters
-# epsilon: smaller = more privacy, but less utility
-# Common values: 0.1 (strong privacy) to 10 (weak privacy)
-
-synthetic_data <- create_synthetic_rct(
-  data = data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
-  covariates = c("age", "gender", "baseline_score"),
-  epsilon = 1.0,
-  method = "dp_regression"  # or "dp_synthesis"
-)
-```
-
-### 3. Validate Privacy and Utility
-
-```r
-# Check privacy guarantees
-privacy_check <- validate_privacy(
-  original = data,
-  synthetic = synthetic_data,
-  epsilon = 1.0
-)
-
-# Assess data utility
-utility_metrics <- evaluate_utility(
-  original = data,
-  synthetic = synthetic_data,
-  metrics = c("correlation", "distribution", "inference")
-)
-
-print(utility_metrics)
-```
-
-### 4. Analyze Treatment Effects
-
-```r
-# Estimate treatment effect on synthetic data
-ate_result <- estimate_ate(
-  data = synthetic_data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
-  covariates = c("age", "gender", "baseline_score")
-)
-
-# Compare with original (for validation only - don't publish!)
-ate_original <- estimate_ate(
-  data = data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
-  covariates = c("age", "gender", "baseline_score")
-)
-
-# Confidence intervals account for both sampling and privacy noise
-print(ate_result)
-```
 
 ## Understanding Differential Privacy
 
@@ -189,45 +147,7 @@ Differential privacy provides mathematical guarantees that the inclusion or excl
 
 **Delta (δ)** is a secondary parameter (typically set to 1/n²) representing the probability of privacy breach.
 
-### Privacy-Utility Tradeoff
 
-```r
-# Explore different epsilon values
-privacy_utility_tradeoff(
-  data = data,
-  epsilon_values = c(0.1, 0.5, 1.0, 2.0, 5.0),
-  metrics = c("mse", "correlation", "ate_bias")
-)
-```
-
-## Advanced Usage
-
-### Custom Privacy Budgets by Variable
-
-```r
-synthetic_data <- create_synthetic_rct(
-  data = data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
-  privacy_budget = list(
-    outcome = 0.5,      # More privacy for sensitive outcome
-    age = 0.3,
-    gender = 0.2
-  )
-)
-```
-
-### Stratified Synthesis
-
-```r
-# Generate synthetic data separately by treatment group
-synthetic_data <- create_synthetic_rct(
-  data = data,
-  treatment_var = "treatment",
-  outcome_var = "outcome",
-  stratify = TRUE  # Preserve treatment group structure
-)
-```
 
 ## Data Requirements
 
@@ -236,7 +156,7 @@ DPrct works best with data that:
 - Contains a clear binary or multi-level treatment assignment
 - Has well-defined outcomes (continuous, binary, or count)
 - Includes relevant baseline covariates
-- Has sufficient sample size (n ≥ 100 recommended)
+- Has sufficient sample size 
 
 ## Citation
 
@@ -244,7 +164,7 @@ If you use DPrct in your research, please cite:
 
 ```bibtex
 @software{dprct2024,
-  author = {[Your Name]},
+  author = {Kaitlyn Webb},
   title = {DPrct: Privacy-Preserving Synthetic Data for Randomized Control Trials},
   year = {2024},
   url = {https://github.com/krd5520/DPrct}
@@ -255,8 +175,7 @@ If you use DPrct in your research, please cite:
 
 DPrct implements methods inspired by recent research in privacy-preserving RCT analysis:
 
-- Movahedi et al. (2021). ["Privacy-Preserving Randomized Controlled Trials"](https://arxiv.org/abs/2101.04766)
-- Mukherjee et al. (2023). ["Assessing Utility of Differential Privacy for RCTs"](https://arxiv.org/abs/2309.14581)
+- Karwa & Vadhan (2017). ["Finite Sample Differentially Private Confidence Intervals"](https://arxiv.org/abs/1711.03908)
 - Dwork & Roth (2014). "The Algorithmic Foundations of Differential Privacy"
 
 ## Contributing
@@ -290,7 +209,6 @@ devtools::check()
 
 - **Issues**: Report bugs or request features via [GitHub Issues](https://github.com/krd5520/DPrct/issues)
 - **Documentation**: See package documentation with `?DPrct` or `help(package = "DPrct")`
-- **Examples**: Browse the `inst/examples/` directory for more use cases
 
 ## Acknowledgments
 
