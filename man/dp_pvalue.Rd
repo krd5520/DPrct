@@ -67,9 +67,9 @@ Awan, J. and Slavkovi´c, A. (2018). Differentially private uniformly most
 }\if{html}{\out{</div>}}
 }
 \seealso{
-Other ApproximateDPmeasures: 
-\code{\link{dp_confidence_interval}()},
-\code{\link{dp_estimate_sd}()},
-\code{\link{dp_range}()}
+Other ApproximateDPmeasures:
+\code{\link[=dp_confidence_interval]{dp_confidence_interval()}},
+\code{\link[=dp_estimate_sd]{dp_estimate_sd()}},
+\code{\link[=dp_range]{dp_range()}}
 }
 \concept{ApproximateDPmeasures}

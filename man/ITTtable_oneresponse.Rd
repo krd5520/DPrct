@@ -39,11 +39,11 @@ If \code{control.var==NULL} (default), then the control mean will not be include
 two if <0.05, and three if <0.01. For example, \code{"[0.110]**"}. If
 \code{add.pval.stars==FALSE}, then standard error will remain as numeric elements.}
 
-\item{stderr.func}{(optional) is a function that takes the \link{glm} model output
+\item{stderr.func}{(optional) is a function that takes the glm model output
 and returns the standard error of the estimated treatment coefficients. If NULL
 then the standard errors from the summary table will be used.}
 
-\item{...}{additional inputs will be passed to \code{\link{glm}}}
+\item{...}{additional inputs will be passed to \code{glm}}
 }
 \value{
 data.frame with columns for the estimates, standard error (with stars

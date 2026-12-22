@@ -19,7 +19,11 @@ synthdata_perturb_mvhist(
   rseed = NA,
   within.blocks = TRUE,
   blocks = NULL,
+  clusters = NULL,
   block.sizes = NULL,
+  factorial = FALSE,
+  conditions = NULL,
+  perturb = T,
   ...
 )
 }
@@ -68,6 +72,9 @@ is only needed if \code{assign.type=="block"} or \code{=="block_and_cluster"}.}
 \item{block.sizes}{sample size of each block level. If NULL, then the size of the
 blocks in the \code{data} will be used.}
 
+\item{perturb}{is an indicator as to whether the histogram should be perturbed to
+satisfy DP. Otherwise it will just be a resampled dataset.}
+
 \item{...}{additional arguments are such as \code{blocks} or \code{clusters}
 are supplied to the \code{treatment_assign} function.}
 }
@@ -91,9 +98,9 @@ sensitivity in private data analysis. volume Vol. 3876, pages 265–284.
 Wasserman, L. and Zhou, S. (2008). A statistical framework for differential privacy.
 }
 \seealso{
-Other syntheticData: 
-\code{\link{dp_perturbed_hist}()},
-\code{\link{multivariate_histogram}()},
-\code{\link{treatment_assign}()}
+Other syntheticData:
+\code{\link[=dp_perturbed_hist]{dp_perturbed_hist()}},
+\code{\link[=multivariate_histogram]{multivariate_histogram()}},
+\code{\link[=treatment_assign]{treatment_assign()}}
 }
 \concept{syntheticData}

@@ -93,18 +93,20 @@ synthdata_perturb_mvhist<-function(data,
   #get multivariate histogram for mixed data types.
   mv.hist.out=multivariate_histogram(data=data,continuous.vars = continuous.vars,
                                      num.bin = num.bin,bin.param=bin.param,
-                                     which.cont.out=TRUE,check.cont=T)
+                                     which.cont.out=TRUE,check.cont=F)
   if(is.list(mv.hist.out)==TRUE){
     freq.df<-mv.hist.out[[1]]
     which.cont=mv.hist.out[[2]]
+    num.possible=mv.hist.out[[3]]
   }else{
     freq.df=mv.hist.out
     which.cont= rep(FALSE,ncol(data)) #else all variables categorical
+    num.possible=base::prod(sapply(dplyr::select(freq.df,-"Freq"),function(x)base::length(levels(as.factor(x)))))
   }
   mv.hist.stop=proc.time()
   mv.hist.time=(mv.hist.stop-start.time)[[3]]
   if(perturb==TRUE){
-    freq.df=dp_perturbed_hist(hist.df=freq.df,epsilon = epsilon,delta=delta)
+    freq.df=dp_perturbed_hist(hist.df=freq.df,epsilon = epsilon,delta=delta,num.possible=num.possible)
   }else{
     freq.df$san.prop=freq.df$Freq/sum(freq.df$Freq)
   }

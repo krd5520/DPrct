@@ -32,6 +32,7 @@ dp_synthdata(
   return.treatment.pvalue = TRUE,
   return.treatment.CI = TRUE,
   treat.ppart.list = NULL,
+  se.normal = F,
   ...
 )
 }

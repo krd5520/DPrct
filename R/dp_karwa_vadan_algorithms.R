@@ -18,12 +18,6 @@
 #' If \code{sd} is unknown or not public, the \code{dp_estimate_sd()} function
 #' can be used to get a sanitized estimate of the standard deviation to use in this function.
 #'
-#' @examples
-#' set.seed(1)
-#' x=rnorm(500,70,5)
-#' print(c(min(x),max(x)))
-#' dp_range(x=x,sd=5,epsilon=1,delta=0.001,bound.mean=1e6,range.prob=0.025)
-
 #'
 #'
 #' @references{
@@ -56,11 +50,17 @@ dp_range<-function(x,sd,epsilon,delta=0,bound.mean,range.prob){
   }else{
     #warning(paste0("discetrized x before hist.df.orig:",paste0(head(discretized.x),collapse=", ")))
     hist.df.orig=as.data.frame(table(discretized.x,useNA = "ifany"))
-    hist.df=dp_perturbed_hist(hist.df=hist.df.orig,epsilon=epsilon,delta=delta)
+    hist.df=dp_perturbed_hist(hist.df=hist.df.orig,epsilon=epsilon,delta=delta,num.possible=(2*bound)+1)
+    hist_warn=attr(hist.df,"MVhist_warning")
+    if(is.null(hist_warn)==FALSE){
+      if(sum(grepl("threshold",hist_warn))>0){
+        stop("Stability-based histogram did not run properly. DP range results invalid.")
+      }
+    }
     #l-hat in paper. This is the bin that has the highest sanitized proportion
     biggest.san.bin=as.numeric(as.character(hist.df[which.max(hist.df$san.prop),1]))
     if(length(hist.df[which.max(hist.df$san.prop),1])==0){
-      new.sd=dp_estimate_sd(x,epsilon/2,delta/2,c(2^(-15),2^(15)))
+      new.sd=dp_estimate_sd(x,epsilon/2,delta/2,c(2^(-5),2^(5)))
       sd=new.sd
       epsilon=epsilon/2
       delta=delta/2
@@ -76,14 +76,20 @@ dp_range<-function(x,sd,epsilon,delta=0,bound.mean,range.prob){
       #break the data into bins and get frequencies
       hist.df.orig=data.frame(table(discretized.x))
       #warning(paste0("hist.df head ",paste0(head(hist.df),collapse=", ")," na values ",sum(is.na(hist.df))," pos values ",sum(hist.df[!is.na(hist.df)]>0)))
-      hist.df=dp_perturbed_hist(hist.df=hist.df.orig,epsilon=epsilon,delta=delta)
+      hist.df=dp_perturbed_hist(hist.df=hist.df.orig,epsilon=epsilon,delta=delta,num.possible=(2*bound)+1)
+      hist_warn=attr(hist.df,"MVhist_warning")
+      if(is.null(hist_warn)==FALSE){
+        if(sum(grepl("threshold",hist_warn))>0){
+          stop("Stability-based histogram did not run properly. DP range results invalid.")
+        }
+      }
       #l-hat in paper. This is the bin that has the highest sanitized proportion
       #warning(paste0("Hist Dim",paste(dim(hist.df),collapse=", ")," with colnames",paste0(colnames(hist.df),collapse=", ")))
       #warning(paste0("hist.df head ",paste0(head(hist.df),collapse=", ")," na values ",sum(is.na(hist.df$san.prop))," pos values ",sum(hist.df$san.prop[!is.na(hist.df$san.prop)]>0)))
       #warning(paste0("max hist df is ",paste(hist.df[hist.df$san.prop=max(hist.df$san.prop),],collapse=", ")))
       biggest.san.bin=as.numeric(as.character(hist.df[which.max(hist.df$san.prop),1]))
       if(length(hist.df[which.max(hist.df$san.prop),1])==0){
-        new.sd=dp_estimate_sd(x,epsilon/2,delta/2,c(2^(-15),2^(15)))
+        new.sd=dp_estimate_sd(x,epsilon/2,delta/2,c(2^(-5),2^(5)))
         # warning(paste(
         #   "orginial hist.df is",paste0(hist.df.orig[hist.df.orig$san.prop==max(hist.df.orig$san.prop,na.rm=T),],collapse=", "),
         #   "perturbed is ",paste0(hist.df[hist.df$san.prop==max(hist.df$san.prop,na.rm=T),],collapse=", "),
@@ -113,11 +119,6 @@ dp_range<-function(x,sd,epsilon,delta=0,bound.mean,range.prob){
 #' @param epsilon a positive privacy parameter
 #' @param delta a nonnegative privacy parameter. Defaul is \code{delta=0}
 #' @returns a sanitized estimated variance of \code{x}
-#'
-#' @examples
-#' set.seed(1)
-#' x=rnorm(500,70,5)
-#' dp_estimate_sd(x=x,epsilon=1,delta=0.001,bounds.sd=c(2^(-15),2^15))
 #'
 #'
 #' @family ApproximateDPmeasures
@@ -154,8 +155,13 @@ dp_estimate_sd<-function(x,epsilon,delta=0,bounds.sd){
     continuous_bins(abs(x.diffs),bin.breaks=breaks.vec,bin.lab=bin.lab),useNA="ifany"))
   #warning(paste0("in dp_estimate_sd discetrized x:",paste0(head(hist.df),collapse=", ")))
 
-  hist.df=dp_perturbed_hist(hist.df=hist.df,epsilon=epsilon,delta=delta)
-
+  hist.df=dp_perturbed_hist(hist.df=hist.df,epsilon=epsilon,delta=delta,num.possible=nrow(hist.df))
+  hist_warn=attr(hist.df,"MVhist_warning")
+  if(is.null(hist_warn)==FALSE){
+    if(sum(grepl("threshold",hist_warn))>0){
+      stop("Stability-based histogram did not run properly. DP range results invalid.")
+    }
+  }
   #l-hat in paper. This is the bin that has the highest sanitized probability
   biggest.san.bin=as.numeric(as.character(hist.df[which.max(hist.df$san.prop),1]))
   san.sd=2^(biggest.san.bin+2)
@@ -202,10 +208,6 @@ dp_estimate_sd<-function(x,epsilon,delta=0,bounds.sd){
 #' @importFrom VGAM rlaplace
 #' @importFrom stats qnorm
 #'
-#' @examples
-#'set.seed(1)
-# x=rnorm(500,70,5)
-# dp_confidence_interval(x=x,epsilon.vec=1,delta.vec=0.001,bound.mean=1e5)
 #'
 #'
 #'
@@ -214,7 +216,7 @@ dp_estimate_sd<-function(x,epsilon,delta=0,bounds.sd){
 #'
 #'
 dp_confidence_interval=function(x,epsilon.vec,delta.vec=0,alphas=0.05,san.point=NA,
-                                bounds.sd=c(2^(-15),2^15),x.sd=NA,bound.mean=NA,
+                                bounds.sd=c(2^(-6),2^7),x.sd=NA,bound.mean=NA,
                                 return.point.sd=FALSE){
 
   num.priv.steps=ifelse(is.na(x.sd)==TRUE,1,0)

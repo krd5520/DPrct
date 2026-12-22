@@ -24,7 +24,7 @@
 #' @export
 
 
-dp_perturbed_hist<-function(hist.df,epsilon,delta=0){
+dp_perturbed_hist<-function(hist.df,epsilon,delta=0,num.possible=NA){
 
   warn.message=NULL
   hist.df=hist.df[hist.df$Freq>0,,drop=F] #remove bins with 0 counts
@@ -32,31 +32,52 @@ dp_perturbed_hist<-function(hist.df,epsilon,delta=0){
   if(nobs<10){
     warn.message=paste(warn.message,paste("The number of histogram observations is less then 10:",nobs,"\n"))
   }
-  num.bins=base::nrow(hist.df) #number of bins
   hist.df$san.prop=hist.df$Freq/nobs
 
+
   bins.pos=hist.df$san.prop>0
+  if(is.na(num.possible)==T){
+    num.possible=base::prod(base::sapply(dplyr::select(hist.df,-c("Freq","san.prop")),
+                                     function(x)base::length(base::levels(as.factor(x))))) #number of bins
+
+    warn.message=paste(warn.message,paste("The number of possible bins not supplied. Used estimate based on data.",num.possible,"\n"))
+
+  }
+
 
   #add laplace noise
-  hist.df$san.prop[bins.pos]=(hist.df$san.prop[bins.pos]+
-                                VGAM::rlaplace(sum(bins.pos),0,2/(nobs*epsilon)))
+  hist.df$san.prop=(hist.df$san.prop+VGAM::rlaplace(nrow(hist.df),0,2/(nobs*epsilon)))
 
   #if using delta>0, and number of bins is high enough
-  if((delta>0)&(num.bins>(2/delta))){ #use Bun et al. 2016
-    threshold=((2*base::log(2/delta))/(epsilon/nobs))+(1/nobs)
-  }else{ #pure-DP and low number of bins don't use a threshold
+  if((delta>0)&(num.possible>(2/delta))){ #use Bun et al. 2016
+    hist.df=hist.df[bins.pos,]
+    threshold=((2*base::log(2/delta))/(epsilon*nobs))+(1/nobs)
+  }else if(delta>0){ #pure-DP and low number of bins don't use a threshold
+    if((sum(bins.pos)!=nrow(hist.df))|(nrow(hist.df)==num.possible)){ #i.e. all possibles accounted for
+      threshold=0
+    }else{
+    warn.message=paste(warn.message,"Delta provided is: ",delta," but it needs to be larger than ",round(2/num.possible,3),". Using 0 as threshold.\n")
+    hist.df=hist.df[bins.pos,]
     threshold=0
+    }
   }
+
+
   if(sum(hist.df$san.prop>threshold)==0){
-    warn.message=paste(warn.message,"After noise added, there are no sanitized proportions above the threshold. Sanitized proportions shifted to all be non-negative.")
-    min.san.prop=min(hist.df$san.prop)
-    hist.df$san.prop=hist.df$san.prop+abs(min.san.prop)
-  }else{
-    hist.df$san.prop=base::pmax(hist.df$san.prop,threshold)
-  }
+
+    #if(threshold==0){
+    warn.message=paste(warn.message,"After noise added, there are no sanitized proportions above the non-zero threshold.",threshold," Threshold was set to zero.\n")
+    threshold=0
+    #min.san.prop=min(hist.df$san.prop)
+    #hist.df$san.prop=hist.df$san.prop+abs(min.san.prop)
+    }
+
+  hist.df$san.prop=base::pmax(hist.df$san.prop,threshold)
+
   if(is.null(warn.message)==FALSE){
     warning(warn.message)
   }
   hist.df$san.prop=hist.df$san.prop/(sum(hist.df$san.prop)) #normalize
+  attr(hist.df,"MVhist_warning")=warn.message
   return(hist.df)
 }

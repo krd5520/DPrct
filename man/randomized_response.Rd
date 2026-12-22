@@ -32,8 +32,8 @@ randomized_response(x,epsilon=1)
 
 }
 \seealso{
-Other DPmechanisms: 
-\code{\link{gaussian_mechanism}()},
-\code{\link{laplace_mechanism}()}
+Other DPmechanisms:
+\code{\link[=gaussian_mechanism]{gaussian_mechanism()}},
+\code{\link[=laplace_mechanism]{laplace_mechanism()}}
 }
 \concept{DPmechanisms}

@@ -68,9 +68,9 @@ treatment_assign(data,assign.type="block",num.arms=3,blocks="block.cov")
 
 }
 \seealso{
-Other syntheticData: 
-\code{\link{dp_perturbed_hist}()},
-\code{\link{multivariate_histogram}()},
-\code{\link{synthdata_perturb_mvhist}()}
+Other syntheticData:
+\code{\link[=dp_perturbed_hist]{dp_perturbed_hist()}},
+\code{\link[=multivariate_histogram]{multivariate_histogram()}},
+\code{\link[=synthdata_perturb_mvhist]{synthdata_perturb_mvhist()}}
 }
 \concept{syntheticData}

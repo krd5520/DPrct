@@ -34,14 +34,6 @@ Algorithm 1 by Karwa and Vadhan(2017)
 If \code{sd} is unknown or not public, the \code{dp_estimate_sd()} function
 can be used to get a sanitized estimate of the standard deviation to use in this function.
 }
-\examples{
-set.seed(1)
-x=rnorm(500,70,5)
-print(c(min(x),max(x)))
-dp_range(x=x,sd=5,epsilon=1,delta=0.001,bound.mean=1e6,range.prob=0.025)
-
-
-}
 \references{
 {
 Karwa, V. and Vadhan, S. (2017). Finite sample differentially private confidence intervals.
@@ -49,9 +41,9 @@ Karwa, V. and Vadhan, S. (2017). Finite sample differentially private confidence
 }
 }
 \seealso{
-Other ApproximateDPmeasures: 
-\code{\link{dp_confidence_interval}()},
-\code{\link{dp_estimate_sd}()},
-\code{\link{dp_pvalue}()}
+Other ApproximateDPmeasures:
+\code{\link[=dp_confidence_interval]{dp_confidence_interval()}},
+\code{\link[=dp_estimate_sd]{dp_estimate_sd()}},
+\code{\link[=dp_pvalue]{dp_pvalue()}}
 }
 \concept{ApproximateDPmeasures}

@@ -33,8 +33,8 @@ laplace_mechanism(mtcars$mpg,epsilon=1,sensitivity=1)
 
 }
 \seealso{
-Other DPmechanisms: 
-\code{\link{gaussian_mechanism}()},
-\code{\link{randomized_response}()}
+Other DPmechanisms:
+\code{\link[=gaussian_mechanism]{gaussian_mechanism()}},
+\code{\link[=randomized_response]{randomized_response()}}
 }
 \concept{DPmechanisms}

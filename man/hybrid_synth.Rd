@@ -94,7 +94,9 @@ then no random seed it set.}
     \item{\code{weights}}{an optional vector of \sQuote{prior weights} to be used
     in the fitting process.  Should be \code{NULL} or a numeric vector.}
     \item{\code{subset}}{an optional vector specifying a subset of observations
-    to be used in the fitting process.}
+    to be used in the fitting process.  (See additional details about how
+    this argument interacts with data-dependent bases in the
+    \sQuote{Details} below.)}
     \item{\code{na.action}}{a function which indicates what should happen
     when the data contain \code{NA}s.  The default is set by
     the \code{na.action} setting of \code{\link{options}}, and is
@@ -138,6 +140,11 @@ then no random seed it set.}
     error.}
     \item{\code{contrasts}}{an optional list. See the \code{contrasts.arg}
     of \code{model.matrix.default}.}
+    \item{\code{intercept}}{logical. Should an intercept be included in the
+    \emph{null} model?}
+    \item{\code{object}}{an object inheriting from class \code{"glm"}.}
+    \item{\code{type}}{character, partial matching allowed.  Type of weights to
+    extract from the fitted model object.  Can be abbreviated.}
   }}
 }
 \value{

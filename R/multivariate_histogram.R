@@ -34,12 +34,14 @@ multivariate_histogram<-function(data,continuous.vars=NULL,
     num.continuous=0 #number continuous variables=0, no need num.bin or bin.param
     #mx.n.combos=prod(sapply(colnames(data),function(x)length(table(data[,x],useNA = "ifany"))))
     #return(base::data.frame(base::table(data)))
+    cat.data=data
   }else{ #if continuous.vars is supplied
     cont.data=data[,continuous.vars,drop=F] #subset data to be continuous variables
     if(base::ncol(cont.data)==0){
       warning(paste0("No continuous variables detected. Dimension of cont.data is...",dim(cont.data),"... and length of continuous.vars is...",length(continuous.vars)))
 
     }
+    cat.data=data[,!(colnames(data)%in%colnames(cont.data)),drop=F]
 
     #number of continuous variables
     num.continuous=ncol(cont.data)
@@ -80,11 +82,20 @@ multivariate_histogram<-function(data,continuous.vars=NULL,
       which.cont=rep(F,ncol(data))
     }
   }# end if there are continuous variables
+
+
+
+
   mv.histogram=dplyr::count(data,data[seq(1,nrow(data)),],name="Freq")
 
   #if which.cont.out=TRUE return mv.histogram and which.cont,else only mv.histogram
   if(which.cont.out==TRUE){
-    return(base::list(mv.histogram,which.cont))
+    if(ncol(cat.data)==0){
+      num.possible=(num.continuous^num.bin)
+    }else{
+      num.possible=(num.continuous^num.bin)*base::prod(sapply(cat.data,function(x)base::length(levels(as.factor(x)))))
+    }
+    return(base::list(mv.histogram,which.cont,num.possible))
   }else{
     return(mv.histogram)
   }

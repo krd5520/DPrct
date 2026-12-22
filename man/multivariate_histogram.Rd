@@ -10,7 +10,8 @@ multivariate_histogram(
   num.bin = NULL,
   bin.param = NA,
   which.cont.out = FALSE,
-  return.time = TRUE
+  return.time = TRUE,
+  check.cont = F
 )
 }
 \arguments{
@@ -42,9 +43,9 @@ multivariate_histogram(mtcars[,2:4],continuous.vars=c("disp","hp"),num.bin=3)
 
 }
 \seealso{
-Other syntheticData: 
-\code{\link{dp_perturbed_hist}()},
-\code{\link{synthdata_perturb_mvhist}()},
-\code{\link{treatment_assign}()}
+Other syntheticData:
+\code{\link[=dp_perturbed_hist]{dp_perturbed_hist()}},
+\code{\link[=synthdata_perturb_mvhist]{synthdata_perturb_mvhist()}},
+\code{\link[=treatment_assign]{treatment_assign()}}
 }
 \concept{syntheticData}

@@ -1,4 +1,5 @@
 
+
 #' Internal-use within handle_synthetic_data to separate treatment columns
 #' @param treat.col is a vector of strings which are the treatment column name
 #'    followed by the level for each treatment variable separated by an "_".

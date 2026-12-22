@@ -21,13 +21,6 @@ a sanitized estimated variance of \code{x}
 \description{
 Algorithm 2 by Karwa and Vadhan (2017)
 }
-\examples{
-set.seed(1)
-x=rnorm(500,70,5)
-dp_estimate_sd(x=x,epsilon=1,delta=0.001,bounds.sd=c(2^(-15),2^15))
-
-
-}
 \references{
 {
 Karwa, V. and Vadhan, S. (2017). Finite sample differentially private confidence intervals.
@@ -35,9 +28,9 @@ Karwa, V. and Vadhan, S. (2017). Finite sample differentially private confidence
 }
 }
 \seealso{
-Other ApproximateDPmeasures: 
-\code{\link{dp_confidence_interval}()},
-\code{\link{dp_pvalue}()},
-\code{\link{dp_range}()}
+Other ApproximateDPmeasures:
+\code{\link[=dp_confidence_interval]{dp_confidence_interval()}},
+\code{\link[=dp_pvalue]{dp_pvalue()}},
+\code{\link[=dp_range]{dp_range()}}
 }
 \concept{ApproximateDPmeasures}

@@ -10,7 +10,7 @@ dp_confidence_interval(
   delta.vec = 0,
   alphas = 0.05,
   san.point = NA,
-  bounds.sd = c(2^(-15), 2^15),
+  bounds.sd = c(2^(-6), 2^7),
   x.sd = NA,
   bound.mean = NA,
   return.point.sd = FALSE
@@ -30,10 +30,6 @@ the \eqn{1-\alpha/2} quantile of a standard normal. The second is used in
 \eqn{b_1 log(1/\alpha_1)} where \eqn{b_1} is the scale of the Laplace noise
 for the point estimate. The third is the \code{range.prob} for the
 \code{dp_range()} function.}
-
-\item{san.point}{(optional) the sanitized point estimate of the coefficient.
-If \code{san.point=NA} (default), then \code{\link{dp_range}} will be used
-with the \code{\link{laplace_mechanism}} to get a sanitized point estimate.}
 
 \item{bounds.sd}{a vector of two elements: the minimum and the maximum the standard deviation of the population \code{x} is sampled from}
 
@@ -67,19 +63,13 @@ across 3 privacy steps) and the \code{delta.vec} should be 2 values (or 1
 value to be split evenly). Otherwise, \code{epsilon.vec} should be 2 values
 (or 1 to be split evenly) and \code{delta.vec} should be 1.
 }
-\examples{
-set.seed(1)
-
-
-
-}
 \references{
 Karwa, V. and Vadhan, S. (2017). Finite sample differentially private confidence intervals.
 }
 \seealso{
-Other ApproximateDPmeasures: 
-\code{\link{dp_estimate_sd}()},
-\code{\link{dp_pvalue}()},
-\code{\link{dp_range}()}
+Other ApproximateDPmeasures:
+\code{\link[=dp_estimate_sd]{dp_estimate_sd()}},
+\code{\link[=dp_pvalue]{dp_pvalue()}},
+\code{\link[=dp_range]{dp_range()}}
 }
 \concept{ApproximateDPmeasures}

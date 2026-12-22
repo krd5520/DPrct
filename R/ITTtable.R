@@ -13,10 +13,10 @@
 #'    3 decimal places in square brackets followed by one "*" if unadjusted p-value is <0.1,
 #'    two if <0.05, and three if <0.01. For example, \code{"[0.110]**"}. If
 #'    \code{add.pval.stars==FALSE}, then standard error will remain as numeric elements.
-#'@param stderr.func (optional) is a function that takes the \link{glm} model output
+#'@param stderr.func (optional) is a function that takes the glm model output
 #'    and returns the standard error of the estimated treatment coefficients. If NULL
 #'    then the standard errors from the summary table will be used.
-#'@param ... additional inputs will be passed to \code{\link{glm}}
+#'@param ... additional inputs will be passed to \code{glm}
 #'@return data.frame with columns for the estimates, standard error (with stars
 #'    for unadjusted p-value if \code{add.pval.stars==TRUE}),  Bonferroni corrected p-values,
 #'    treatment variable/level names (or control), and response variable name.
@@ -139,7 +139,7 @@ ITTtable_oneresponse=function(data,reg.model,family="gaussian",
 #'    a vector of models.
 #'@param response.vars a vector of names, indicators, or indices of the response
 #'    variables within \code{data}.
-#'@param families a vector of the family for each \code{reg.models} \link{\code{glm}}. The
+#'@param families a vector of the family for each \code{reg.models} \\code{glm}. The
 #'    \code{length(families)} must be 1 or equal to \code{length(reg.models)} (or \code{response.vars}).
 #'    If the length is 1, then the same distribution family is used for all models. Default is
 #'    "gaussian".
@@ -154,7 +154,7 @@ ITTtable_oneresponse=function(data,reg.model,family="gaussian",
 #'    is the vector of "treatments" and "responses", then \code{bonferroni.npvals} is
 #'    the number of treatment variables/levels plus the number of treatment variables/levels.
 #'@param pivot.xtreat if \code{TRUE}, then the resulting data.frame is pivoted wider
-#'    (see \link{\code{pivot_wider}}) to have "Estimate", "StdErr", "AdjPvalue" columns for
+#'    (see \code{pivot_wider}) to have "Estimate", "StdErr", "AdjPvalue" columns for
 #'    each treatment variable/level (control.var if applicable). If \code{control.var!=NULL}
 #'    and \code{only.control.mean==TRUE}, then the control mean (not the StdErr or AdjPvalue)
 #'    is also a column. If \code{pivot.xtreat==FALSE},then data frame is left in long form
@@ -162,7 +162,7 @@ ITTtable_oneresponse=function(data,reg.model,family="gaussian",
 #'@param only.control.mean is indicator if the wider pivot data.frame only includes
 #'    the StdErr and AdjPvalue columns.
 #'@param model.names (optional) is a vector of names for each regression model.
-#'@param stderr.func (optional) is a function that takes the \link{glm} model output
+#'@param stderr.func (optional) is a function that takes the glm model output
 #'    and returns the standard error of the estimated treatment coefficients. If NULL
 #'    then the standard errors from the summary table will be used.
 #'@return a data.frame with the coefficient estimates, standard errors, bonferroni

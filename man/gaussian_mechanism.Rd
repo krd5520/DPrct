@@ -35,8 +35,8 @@ gaussian_mechanism(x,epsilon=1,delta=0.001,sensitivity=1)
 
 }
 \seealso{
-Other DPmechanisms: 
-\code{\link{laplace_mechanism}()},
-\code{\link{randomized_response}()}
+Other DPmechanisms:
+\code{\link[=laplace_mechanism]{laplace_mechanism()}},
+\code{\link[=randomized_response]{randomized_response()}}
 }
 \concept{DPmechanisms}

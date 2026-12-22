@@ -36,7 +36,7 @@ a vector of models.}
 \item{response.vars}{a vector of names, indicators, or indices of the response
 variables within \code{data}.}
 
-\item{families}{a vector of the family for each \code{reg.models} \link{\code{glm}}. The
+\item{families}{a vector of the family for each \code{reg.models} \\code{glm}. The
 \code{length(families)} must be 1 or equal to \code{length(reg.models)} (or \code{response.vars}).
 If the length is 1, then the same distribution family is used for all models. Default is
 "gaussian".}
@@ -64,7 +64,7 @@ is the vector of "treatments" and "responses", then \code{bonferroni.npvals} is
 the number of treatment variables/levels plus the number of treatment variables/levels.}
 
 \item{pivot.xtreat}{if \code{TRUE}, then the resulting data.frame is pivoted wider
-(see \link{\code{pivot_wider}}) to have "Estimate", "StdErr", "AdjPvalue" columns for
+(see \code{pivot_wider}) to have "Estimate", "StdErr", "AdjPvalue" columns for
 each treatment variable/level (control.var if applicable). If \code{control.var!=NULL}
 and \code{only.control.mean==TRUE}, then the control mean (not the StdErr or AdjPvalue)
 is also a column. If \code{pivot.xtreat==FALSE},then data frame is left in long form
@@ -80,11 +80,11 @@ two if <0.05, and three if <0.01. For example, \code{"[0.110]**"}. If
 
 \item{model.names}{(optional) is a vector of names for each regression model.}
 
-\item{stderr.func}{(optional) is a function that takes the \link{glm} model output
+\item{stderr.func}{(optional) is a function that takes the glm model output
 and returns the standard error of the estimated treatment coefficients. If NULL
 then the standard errors from the summary table will be used.}
 
-\item{...}{additional inputs will be passed to \code{\link{glm}}}
+\item{...}{additional inputs will be passed to \code{glm}}
 }
 \value{
 a data.frame with the coefficient estimates, standard errors, bonferroni
