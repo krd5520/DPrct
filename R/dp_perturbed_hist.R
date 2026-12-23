@@ -36,7 +36,7 @@ dp_perturbed_hist<-function(hist.df,epsilon,delta=0,num.possible=NA){
 
 
   bins.pos=hist.df$san.prop>0
-  if(is.na(num.possible)==T){
+  if(sum(is.na(num.possible))>0){
     num.possible=base::prod(base::sapply(dplyr::select(hist.df,-c("Freq","san.prop")),
                                      function(x)base::length(base::levels(as.factor(x))))) #number of bins
 
