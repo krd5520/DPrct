@@ -104,6 +104,7 @@ multivariate_histogram<-function(data,continuous.vars=NULL,
         num.possible=(num.bin^num.continuous)*num.from.cat
       }
     }
+    warning(paste0("in multivariate:", num.possible))
     return(base::list(mv.histogram,which.cont,num.possible))
   }else{
     return(mv.histogram)
