@@ -91,9 +91,18 @@ multivariate_histogram<-function(data,continuous.vars=NULL,
   #if which.cont.out=TRUE return mv.histogram and which.cont,else only mv.histogram
   if(which.cont.out==TRUE){
     if(ncol(cat.data)==0){
-      num.possible=(num.continuous^num.bin)
+      if(length(num.bin)>1){
+      num.possible=base::prod(num.bin)
+      }else{
+        num.possible=num.bin^num.continuous
+      }
     }else{
-      num.possible=(num.continuous^num.bin)*base::prod(sapply(cat.data,function(x)base::length(levels(as.factor(x)))))
+      num.from.cat = base::prod(sapply(cat.data,function(x)base::length(levels(as.factor(x)))))
+      if(length(num.bin)>1){
+        num.possible=base::prod(num.bin)*num.from.cat
+      }else{
+        num.possible=(num.bin^num.continuous)*num.from.cat
+      }
     }
     return(base::list(mv.histogram,which.cont,num.possible))
   }else{
