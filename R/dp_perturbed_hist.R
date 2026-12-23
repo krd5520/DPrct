@@ -61,6 +61,9 @@ dp_perturbed_hist<-function(hist.df,epsilon,delta=0,num.possible=NA){
     hist.df=hist.df[bins.pos,]
     threshold=0
     }
+  }else{
+    warn.message=paste(warn.message,"No delta, but not all possible combinations provided in histogram. Assume what combinations are observed is not confidential.")
+    threshold=0
   }
 
 
