@@ -53,7 +53,7 @@ dp_synthdata=function(formula,
                       return.treatment.pvalue=TRUE,
                       return.treatment.CI=TRUE,
                       treat.ppart.list=NULL,
-                      se.normal=F,
+                      se.normal=T,
                       ...){
   start.time=proc.time()
   time.values=NULL
