@@ -112,8 +112,10 @@ dp_synthdata=function(formula,
                                       clusters=clusters,
                                       within.blocks=within.blocks,
                                       return.time=TRUE)
+
     time.values=c(time.values,
                   list("synthetic.T.X.time"=attr(synth.data,"comp.time")))
+
   }
   num.coefs=sum(!is.na(conf.model$coefficients))
   #get model matrix
@@ -325,6 +327,7 @@ dp_synthdata=function(formula,
   #add synthetic response and reorder columns to match confidential data
   curr.synth.colnames=colnames(synth.data)
   conf.colnames=colnames(confidential.data)
+
   synth.data$response=sim.response
   colnames(synth.data)=c(curr.synth.colnames,response.var)
   synth.data=synth.data[,conf.colnames[conf.colnames %in% colnames(synth.data)]]

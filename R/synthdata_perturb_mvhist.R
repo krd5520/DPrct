@@ -195,7 +195,7 @@ synthdata_perturb_mvhist<-function(data,
   #synthetic data has values from the sample of the histogram
   # (remove frequency, san.prop columns)
   synth.data<-freq.df[row.sample,colnames(freq.df)%in%colnames(data)]
-
+  attr(synth.data, "MVHist.warning")=attr(freq.df, "MVHist.warning")
   #force columns to be factors or numeric (add variation if needed)
   synth.data[,which.cat]=lapply(synth.data[,which.cat],
                                 function(col)as.factor(as.character(col)))

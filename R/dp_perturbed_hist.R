@@ -81,6 +81,6 @@ dp_perturbed_hist<-function(hist.df,epsilon,delta=0,num.possible=NA){
     warning(warn.message)
   }
   hist.df$san.prop=hist.df$san.prop/(sum(hist.df$san.prop)) #normalize
-  attr(hist.df,"MVhist_warning")=warn.message
+  attr(hist.df,"MVhist.warning")=warn.message
   return(hist.df)
 }
