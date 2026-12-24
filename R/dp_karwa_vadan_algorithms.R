@@ -54,7 +54,7 @@ dp_range<-function(x,sd,epsilon,delta=0,bound.mean,range.prob){
     hist_warn=attr(hist.df,"MVhist_warning")
     if(is.null(hist_warn)==FALSE){
       if(sum(grepl("threshold",hist_warn))>0){
-        stop("Stability-based histogram did not run properly. DP range results invalid.")
+        warning("Stability-based histogram did not run properly. DP range privacy guarentees may be invalid")
       }
     }
     #l-hat in paper. This is the bin that has the highest sanitized proportion
@@ -80,7 +80,7 @@ dp_range<-function(x,sd,epsilon,delta=0,bound.mean,range.prob){
       hist_warn=attr(hist.df,"MVhist_warning")
       if(is.null(hist_warn)==FALSE){
         if(sum(grepl("threshold",hist_warn))>0){
-          stop("Stability-based histogram did not run properly. DP range results invalid.")
+          warning("Stability-based histogram did not run properly. DP range privacy guarentees may be invalid.")
         }
       }
       #l-hat in paper. This is the bin that has the highest sanitized proportion
@@ -159,7 +159,7 @@ dp_estimate_sd<-function(x,epsilon,delta=0,bounds.sd){
   hist_warn=attr(hist.df,"MVhist_warning")
   if(is.null(hist_warn)==FALSE){
     if(sum(grepl("threshold",hist_warn))>0){
-      stop("Stability-based histogram did not run properly. DP range results invalid.")
+      warning("Stability-based histogram did not run properly. DP sd estimate privacy guarentees may be invalid")
     }
   }
   #l-hat in paper. This is the bin that has the highest sanitized probability
@@ -307,4 +307,6 @@ dp_confidence_interval=function(x,epsilon.vec,delta.vec=0,alphas=0.05,san.point=
   attr(output,"priv.cost")=c("epsilon"=sum(epsilon.vec),"delta"=sum(delta.vec))
   return(output)
 }
+
+
 
